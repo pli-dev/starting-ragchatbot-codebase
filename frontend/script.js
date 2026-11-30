@@ -18,10 +18,33 @@ document.addEventListener('DOMContentLoaded', () => {
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
     
+    setupThemeToggle();
     setupEventListeners();
     createNewSession();
     loadCourseStats();
 });
+
+// Theme toggle
+function setupThemeToggle() {
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    const sync = () => {
+        const isLight = root.getAttribute('data-theme') === 'light';
+        toggle.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+        toggle.setAttribute('aria-pressed', String(isLight));
+    };
+    sync();
+
+    // Native <button> handles Enter/Space activation
+    toggle.addEventListener('click', () => {
+        const isLight = root.getAttribute('data-theme') === 'light';
+        if (isLight) root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', isLight ? 'dark' : 'light');
+        sync();
+    });
+}
 
 // Event Listeners
 function setupEventListeners() {

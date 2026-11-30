@@ -1,9 +1,10 @@
 import anthropic
 from typing import List, Optional
 
+
 class AIGenerator:
     """Handles interactions with Anthropic's Claude API for generating responses"""
-    
+
     # Static system prompt to avoid rebuilding on each call
     SYSTEM_PROMPT = """ You are an AI assistant specialized in course materials and educational content with access to tools for course information.
 
@@ -32,44 +33,44 @@ All responses must be:
 4. **Example-supported** - Include relevant examples when they aid understanding
 Provide only the direct answer to what was asked.
 """
-    
+
     MAX_TOOL_ROUNDS = 2
     EMPTY_FALLBACK = "I wasn't able to complete that request."
 
     def __init__(self, api_key: str, model: str):
         self.client = anthropic.Anthropic(api_key=api_key)
         self.model = model
-        
+
         # Pre-build base API parameters
-        self.base_params = {
-            "model": self.model,
-            "max_tokens": 800
-        }
-    
-    def generate_response(self, query: str,
-                         conversation_history: Optional[str] = None,
-                         tools: Optional[List] = None,
-                         tool_manager=None) -> str:
+        self.base_params = {"model": self.model, "max_tokens": 800}
+
+    def generate_response(
+        self,
+        query: str,
+        conversation_history: Optional[str] = None,
+        tools: Optional[List] = None,
+        tool_manager=None,
+    ) -> str:
         """
         Generate AI response with optional tool usage and conversation context.
-        
+
         Args:
             query: The user's question or request
             conversation_history: Previous messages for context
             tools: Available tools the AI can use
             tool_manager: Manager to execute tools
-            
+
         Returns:
             Generated response as string
         """
-        
+
         # Build system content efficiently - avoid string ops when possible
         system_content = (
             f"{self.SYSTEM_PROMPT}\n\nPrevious conversation:\n{conversation_history}"
-            if conversation_history 
+            if conversation_history
             else self.SYSTEM_PROMPT
         )
-        
+
         messages = [{"role": "user", "content": query}]
         base = {**self.base_params, "system": system_content}
 
@@ -104,8 +105,10 @@ Provide only the direct answer to what was asked.
     @staticmethod
     def _is_error_result(result) -> bool:
         """ToolManager reports failures as strings rather than raising."""
-        return isinstance(result, str) and result.startswith("Tool '") and (
-            "' failed:" in result or result.endswith("' not found")
+        return (
+            isinstance(result, str)
+            and result.startswith("Tool '")
+            and ("' failed:" in result or result.endswith("' not found"))
         )
 
     def _run_tools(self, response, tool_manager):

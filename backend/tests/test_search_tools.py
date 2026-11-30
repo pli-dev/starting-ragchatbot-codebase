@@ -1,4 +1,5 @@
 """Tests for CourseSearchTool.execute (and the ToolManager plumbing around it)."""
+
 from config import config
 from conftest import COURSE_LINK, COURSE_TITLE
 from search_tools import CourseSearchTool, ToolManager
@@ -23,7 +24,9 @@ class TestExecuteWithMockStore:
         assert f"[{COURSE_TITLE} - Lesson 1]\nchunk A" in out
         assert f"[{COURSE_TITLE}]\nchunk B" in out
 
-    def test_sources_deduped_with_lesson_link_and_course_fallback(self, mock_vector_store):
+    def test_sources_deduped_with_lesson_link_and_course_fallback(
+        self, mock_vector_store
+    ):
         mock_vector_store.search.return_value = SearchResults(
             documents=["a", "b", "c"],
             metadata=[
@@ -33,8 +36,8 @@ class TestExecuteWithMockStore:
             ],
             distances=[0.1, 0.2, 0.3],
         )
-        mock_vector_store.get_lesson_link.side_effect = (
-            lambda title, n: "https://example.com/l1" if n == 1 else None
+        mock_vector_store.get_lesson_link.side_effect = lambda title, n: (
+            "https://example.com/l1" if n == 1 else None
         )
         tool = CourseSearchTool(mock_vector_store)
         tool.execute("q")
@@ -47,15 +50,23 @@ class TestExecuteWithMockStore:
         assert tool.last_sources[1]["link"] == COURSE_LINK  # fell back to course link
 
     def test_passes_filters_to_store(self, mock_vector_store):
-        CourseSearchTool(mock_vector_store).execute("q", course_name="MCP", lesson_number=3)
-        mock_vector_store.search.assert_called_once_with(query="q", course_name="MCP", lesson_number=3)
+        CourseSearchTool(mock_vector_store).execute(
+            "q", course_name="MCP", lesson_number=3
+        )
+        mock_vector_store.search.assert_called_once_with(
+            query="q", course_name="MCP", lesson_number=3
+        )
 
     def test_returns_store_error_verbatim(self, mock_vector_store):
-        mock_vector_store.search.return_value = SearchResults.empty("Search error: boom")
+        mock_vector_store.search.return_value = SearchResults.empty(
+            "Search error: boom"
+        )
         assert CourseSearchTool(mock_vector_store).execute("q") == "Search error: boom"
 
     def test_empty_results_message_includes_filters(self, mock_vector_store):
-        out = CourseSearchTool(mock_vector_store).execute("q", course_name="MCP", lesson_number=2)
+        out = CourseSearchTool(mock_vector_store).execute(
+            "q", course_name="MCP", lesson_number=2
+        )
         assert out == "No relevant content found in course 'MCP' in lesson 2."
 
     def test_empty_results_message_includes_lesson_zero(self, mock_vector_store):
@@ -71,7 +82,9 @@ class TestToolManager:
         tm = ToolManager()
         tm.register_tool(CourseSearchTool(mock_vector_store))
         tm.execute_tool("search_course_content", query="q", course_name="MCP")
-        mock_vector_store.search.assert_called_once_with(query="q", course_name="MCP", lesson_number=None)
+        mock_vector_store.search.assert_called_once_with(
+            query="q", course_name="MCP", lesson_number=None
+        )
 
     def test_tool_exception_returned_as_error_string(self, mock_vector_store):
         mock_vector_store.search.side_effect = RuntimeError("db down")
@@ -115,5 +128,6 @@ def test_config_max_results_positive():
 def test_vector_store_rejects_non_positive_max_results(tmp_path):
     import pytest
     from vector_store import VectorStore
+
     with pytest.raises(ValueError, match="max_results must be >= 1"):
         VectorStore(str(tmp_path / "c"), config.EMBEDDING_MODEL, max_results=0)

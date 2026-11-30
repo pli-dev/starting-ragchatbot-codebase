@@ -17,8 +17,25 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "httpx>=0.28.1",
+    "black>=26.10.1",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 pythonpath = ["backend"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+extend-exclude = '''
+/(
+    \.venv
+    | \.trees
+    | chroma_db
+)/
+'''

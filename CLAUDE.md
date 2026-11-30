@@ -26,6 +26,11 @@ cd backend && uv run uvicorn app:app --reload --port 8000
 ```bash
 uv run pytest
 ```
+**Code quality** (black, configured in `pyproject.toml`):
+```bash
+./scripts/format.sh   # auto-format backend/ and main.py
+./scripts/check.sh    # black --check + pytest (run before committing)
+```
 There is no linter or type-checker configured.
 
 ## Architecture

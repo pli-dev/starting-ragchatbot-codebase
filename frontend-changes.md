@@ -13,3 +13,15 @@
   - Borders and focus: `#cbd5e1` borders and a stronger focus ring.
 - **style.css**: Replaced hardcoded colors with theme variables so both themes work. Code and pre backgrounds use `--code-bg`. Error and success messages use `--error-*` and `--success-*`, with darker red and green text on tinted backgrounds in the light theme.
 - **index.html**: Bumped the stylesheet cache version to `v=14`.
+
+# Frontend Changes: Page Header
+
+- **index.html**: The header now holds a `.header-text` block (title "Course Materials Assistant", subtitle "Ask questions about courses, instructors, and content") and the `#themeToggle` button, which moved inside `<header>`. Bumped the stylesheet cache version to `v=15`.
+- **style.css**: The header, previously hidden with `display: none`, is now a flex row with the title and subtitle left-aligned and the toggle on the right. It uses the theme's surface and border colors and joins the theme transition. The title uses `--text-primary` instead of the old gradient so it stays readable in both themes.
+- **style.css**: The toggle is no longer `position: fixed`. `.main-content` has `min-height: 0` so the chat area fits below the header.
+- **script.js**: No changes; the theme toggle works as before.
+
+# Frontend Changes: Mobile Sidebar Width
+
+- **style.css**: Moved the `max-width: 1024px` media query above the `max-width: 768px` one. It had been overriding the mobile `width: 100%`, leaving the sidebar 280px wide on phones.
+- **index.html**: Bumped the stylesheet cache version to `v=16`.
